@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="LATTICE is an interpretable, deterministic market microstructure and stress-testing laboratory." />
+  <title>LATTICE — Market Dynamics Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div><h1>LATTICE<span>.</span></h1><p>Market Dynamics Lab</p></div>
+    </div>
+    <div class="status"><span id="status-dot" class="status-dot"></span><span id="status-text">Ready</span><span class="divider"></span><span>DETERMINISTIC SIMULATION</span></div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div><div class="eyebrow">RESEARCH TERMINAL / V1.0</div><h2>Stress the market.<br />See what breaks.</h2><p>Explore how information shocks, liquidity constraints, and stochastic order flow interact inside a simulated exchange.</p></div>
+      <div class="intro-note"><span class="note-indicator"></span><div><strong>Research environment</strong><span>Synthetic data · no live trading · reproducible experiments</span></div></div>
+    </section>
+
+    <section class="control-panel panel" aria-label="Simulation controls">
+      <div class="section-label">EXPERIMENT CONFIGURATION</div>
+      <div class="controls">
+        <label>Market regime<select id="scenario"><option value="calm">Calm market</option><option value="shock" selected>Price shock</option><option value="drought">Liquidity drought</option><option value="burst">Volatility burst</option></select></label>
+        <label>Random seed<input id="seed" type="number" min="0" max="4294967295" value="42" /></label>
+        <label>Horizon<select id="steps"><option value="300">300 ticks</option><option value="600" selected>600 ticks</option><option value="1200">1,200 ticks</option></select></label>
+        <label>Playback<select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="16">16×</option><option value="64">64×</option></select></label>
+        <div class="action-buttons"><button id="reset" class="secondary">Reset</button><button id="play" class="primary">▶ Run simulation</button><button id="finish" class="secondary">Run to end</button></div>
+      </div>
+      <div class="config-footer"><span id="scenario-description"></span><span id="progress-label">0 / 600 ticks</span></div>
+      <div class="progress-track"><div id="progress-bar"></div></div>
+    </section>
+
+    <section class="metrics" aria-label="Market metrics">
+      <article class="metric panel"><span>MID PRICE</span><strong id="mid">$100.00</strong><small id="change">No price movement</small></article>
+      <article class="metric panel"><span>SPREAD</span><strong id="spread">—</strong><small>Current bid–ask, in ticks</small></article>
+      <article class="metric panel"><span>REALIZED VOL.</span><strong id="volatility">—</strong><small>Tick return standard deviation, bps</small></article>
+      <article class="metric panel"><span>ORDER IMBALANCE</span><strong id="imbalance">—</strong><small>Top 5 book levels</small></article>
+      <article class="metric panel"><span>ANOMALY SCORE</span><strong id="anomaly">—</strong><small id="regime-label">Detector warming up</small></article>
+    </section>
+
+    <div class="main-grid">
+      <section class="panel chart-panel">
+        <header class="panel-heading"><div><span class="section-label">01 / MARKET STATE</span><h3>Price discovery</h3></div><div class="legend"><span><i class="legend-mid"></i>Mid price</span><span><i class="legend-fund"></i>Fundamental</span><span><i class="legend-anomaly"></i>Anomaly</span></div></header>
+        <canvas id="price-chart" aria-label="Mid price and fundamental value chart" role="img"></canvas>
+        <div class="chart-foot"><span id="last-price">Waiting for simulation</span><span id="chart-history">0 observations</span></div>
+      </section>
+      <section class="panel book-panel">
+        <header class="panel-heading"><div><span class="section-label">02 / EXCHANGE</span><h3>Limit order book</h3></div><div class="tiny-pill">LIVE DEPTH</div></header>
+        <div class="book-header"><span>PRICE</span><span>QUANTITY</span></div>
+        <div id="asks" class="book-rows asks"></div>
+        <div id="book-mid" class="book-mid">$100.00 <span>REFERENCE</span></div>
+        <div id="bids" class="book-rows bids"></div>
+        <div class="chart-foot"><span>PRICE–TIME PRIORITY</span><span id="trade-count">0 trades</span></div>
+      </section>
+      <section class="panel diagnostic-panel">
+        <header class="panel-heading"><div><span class="section-label">03 / DIAGNOSTICS</span><h3>Liquidity + detection</h3></div><div class="legend"><span><i class="legend-spread"></i>Spread</span><span><i class="legend-anomaly"></i>Score</span></div></header>
+        <canvas id="risk-chart" aria-label="Spread and anomaly score chart" role="img"></canvas>
+        <div class="chart-foot"><span>Spread (ticks) · detector score</span><span id="alerts-summary">0 anomalies</span></div>
+      </section>
+      <section class="panel event-panel">
+        <header class="panel-heading"><div><span class="section-label">04 / EVENT STREAM</span><h3>Decision audit log</h3></div><button class="link-button" id="export-json">Export JSON ↗</button></header>
+        <div id="events" class="events" aria-live="polite"></div>
+        <div class="chart-foot"><span>DETECTOR + SCENARIO EVENTS</span><button class="link-button" id="export-csv">CSV ↗</button></div>
+      </section>
+    </div>
+
+    <section class="panel experiment-panel">
+      <header class="panel-heading"><div><span class="section-label">05 / COUNTERFACTUAL ANALYSIS</span><h3>Paired stress experiment</h3><p>Compare the selected regime with a calm baseline over the same pseudorandom seeds.</p></div><button id="compare" class="primary">Run 20 paired trials</button></header>
+      <div id="comparison-description" class="experiment-hint">Run an experiment to estimate scenario effects and approximate 95% intervals for paired differences.</div>
+      <div class="table-wrap"><table><thead><tr><th>METRIC</th><th>CALM BASELINE</th><th id="target-header">SELECTED REGIME</th><th>PAIRED Δ</th><th>95% INTERVAL</th></tr></thead><tbody id="comparison-body"><tr><td colspan="5" class="empty-cell">No experiment has been run.</td></tr></tbody></table></div>
+      <p class="method-note">Intervals use 1,000 seeded paired bootstrap resamples. They describe sampling variability within this synthetic experiment, not real-world market forecasts.</p>
+    </section>
+    <footer><span>LATTICE · simulation research lab</span><span>All results are synthetic; interpret within model assumptions.</span></footer>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

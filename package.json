@@ -1,0 +1,12 @@
+{
+  "name": "lattice-market-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic market microstructure and counterfactual stress-testing lab",
+  "scripts": {
+    "test": "node --test",
+    "benchmark": "node scripts/benchmark.js"
+  },
+  "engines": { "node": ">=20" }
+}
